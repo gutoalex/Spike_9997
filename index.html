@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spike JICA-10090: Lead para Oportunidade</title>
+    
+    <!-- Tailwind CSS (Estilização) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome (Ícones) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Mermaid.js (Fluxogramas) -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'default', flowchart: { useMaxWidth: false, htmlLabels: true } });
+    </script>
+
+    <style>
+        .tab-content { display: none; animation: fadeIn 0.5s; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .log-enter { animation: slideIn 0.3s forwards; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Header do Site -->
+    <header class="bg-blue-700 text-white py-12 px-6 shadow-md">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-blue-600 text-blue-100 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider border border-blue-500">
+                    Spike Técnico
+                </span>
+                <span class="text-blue-200 font-medium text-sm">JICA-10090</span>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-extrabold mb-3">
+                Conversão de Lead ➔ Oportunidade
+            </h1>
+            <p class="text-blue-100 max-w-2xl text-lg">
+                Documentação web interativa do comportamento do plugin <strong>QualificaLead</strong>, incluindo regras de negócio ocultas, interceções de pipeline e dicionário de dados do Dynamics CRM.
+            </p>
+        </div>
+    </header>
+
+    <!-- Navegação em Abas (Tabs) -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-6xl mx-auto px-6 flex overflow-x-auto" id="tabs-container">
+            <button onclick="openTab('tab-fluxo', this)" class="tab-btn active border-b-2 border-blue-600 text-blue-700 bg-blue-50/50 flex items-center gap-2 px-5 py-4 font-medium text-sm transition-all whitespace-nowrap outline-none">
+                <i class="fa-solid fa-code-branch"></i> Visão Geral & Fluxograma
+            </button>
+            <button onclick="openTab('tab-timeline', this)" class="tab-btn border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 flex items-center gap-2 px-5 py-4 font-medium text-sm transition-all whitespace-nowrap outline-none">
+                <i class="fa-solid fa-list-ol"></i> Passo a Passo Detalhado
+            </button>
+            <button onclick="openTab('tab-simulador', this)" class="tab-btn border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 flex items-center gap-2 px-5 py-4 font-medium text-sm transition-all whitespace-nowrap outline-none">
+                <i class="fa-solid fa-flask"></i> Simulador de Business Key
+            </button>
+            <button onclick="openTab('tab-dicionario', this)" class="tab-btn border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 flex items-center gap-2 px-5 py-4 font-medium text-sm transition-all whitespace-nowrap outline-none">
+                <i class="fa-solid fa-database"></i> Dicionário de Dados
+            </button>
+        </div>
+    </nav>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-6xl mx-auto px-6 py-8 flex-1 w-full">
+
+        <!-- ABA 1: FLUXOGRAMA -->
+        <section id="tab-fluxo" class="tab-content active space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">Fluxograma de Arquitetura</h2>
+                    <p class="text-slate-600 mt-1">Visão sistémica do processo em blocos. O diagrama demonstra as interações com a base de dados e os gatilhos paralelos.</p>
+                </div>
+                <button onclick="downloadPNG()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium shadow-sm transition-colors flex items-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-download"></i> Baixar Imagem (PNG)
+                </button>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm overflow-x-auto flex justify-center">
+                <div class="mermaid" id="diagrama-mermaid">
+                    flowchart TD
+                        classDef startEnd fill:#059669,color:#fff,stroke:#047857,stroke-width:2px,font-weight:bold;
+                        classDef process fill:#eff6ff,color:#1e3a8a,stroke:#3b82f6,stroke-width:2px;
+                        classDef decision fill:#fef3c7,color:#92400e,stroke:#d97706,stroke-width:2px,font-weight:bold;
+                        classDef database fill:#f3e8ff,color:#6b21a8,stroke:#9333ea,stroke-width:2px;
+                        classDef warning fill:#fee2e2,color:#b91c1c,stroke:#ef4444,stroke-width:2px;
+                        classDef intercept fill:#fff1f2,color:#be123c,stroke:#e11d48,stroke-width:2px,stroke-dasharray: 5 5;
+
+                        A(["Início: QualificaLead"]):::startEnd
+
+                        subgraph L1 ["1. Resolução do Contato"]
+                            direction LR
+                            B{"Busca CPF<br/>exato"}:::decision
+                            C["Cria Novo<br/>Contato"]:::process
+                            D["Recupera ID<br/>(⚠️ Ignora Inativo)"]:::warning
+                            B -->|"Não Existe"| C
+                            B -->|"Existe"| D
+                        end
+
+                        subgraph L2 ["2. Instanciação e Intercepção"]
+                            direction LR
+                            E["Monta<br/>Oportunidade"]:::process
+                            F["Service.<br/>Create"]:::process
+                            G{"Gatilho<br/>Create"}:::decision
+                            H["Plugin:<br/>GerarBK"]:::intercept
+                            I["Gera Novo BK<br/>(Fórmula)"]:::process
+                            J{"Origem<br/>ATHENAS?"}:::decision
+                            K["Regra 3:<br/>Altera Barras"]:::warning
+                            L[("Grava Oportunidade<br/>com NOVO BK")]:::database
+
+                            E --> F -.-> G --> H --> I --> J
+                            J -->|"Sim"| K --> L
+                            J -->|"Não"| L
+                        end
+
+                        subgraph L3 ["3. Produto Académico e Fim"]
+                            direction LR
+                            M["Serviço ProdOpt<br/>(Lê +40 colunas)"]:::process
+                            N[("Grava Produto<br/>(Curso/Preço)")]:::database
+                            O["Atualiza Lead<br/>(Status Convertido)"]:::process
+
+                            M --> N --> O
+                        end
+
+                        A --> L1
+                        L1 --> L2
+                        L2 --> L3
+                        L3 --> P(["Fim: Conversão Concluída"]):::startEnd
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 2: TIMELINE (PASSO A PASSO) -->
+        <section id="tab-timeline" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm mb-8">
+                <h2 class="text-2xl font-bold text-slate-800">Passo a Passo do Fluxo no Back-end</h2>
+                <p class="text-slate-600 mt-1">Explicação detalhada da lógica C# executada durante a jornada do candidato no CRM.</p>
+            </div>
+
+            <div class="relative border-l-2 border-blue-200 ml-6 md:ml-8 space-y-12 pb-8">
+                
+                <!-- Fase 1 -->
+                <div class="relative pl-8 md:pl-12">
+                    <div class="absolute -left-[20px] top-0 w-10 h-10 rounded-full bg-blue-100 border-4 border-white shadow-sm flex items-center justify-center text-blue-600">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                        <h3 class="text-xl font-bold text-slate-800 mb-3">Fase 1: Resolução do Contato</h3>
+                        <p class="text-slate-700 mb-3">O sistema tenta associar o Lead a uma pessoa real na base de dados.</p>
+                        <ul class="list-disc pl-5 space-y-2 text-slate-600 mb-4">
+                            <li>Extrai o <strong>CPF</strong> do Lead.</li>
+                            <li>Realiza uma pesquisa (FetchXML) na entidade <code>contact</code> pelo campo <code>kcs_cpf</code>.</li>
+                            <li>Se não existir, cria um novo Contato copiando os dados pessoais.</li>
+                        </ul>
+                        <div class="bg-yellow-50 border border-yellow-200 text-yellow-800 p-4 rounded-lg flex gap-3 text-sm">
+                            <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+                            <div><strong>Regra Oculta 1:</strong> A query de pesquisa <strong>não valida</strong> se o contacto está Ativo ou Inativo. Ele reaproveita o primeiro registo encontrado.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fase 2 & 3 -->
+                <div class="relative pl-8 md:pl-12">
+                    <div class="absolute -left-[20px] top-0 w-10 h-10 rounded-full bg-orange-100 border-4 border-white shadow-sm flex items-center justify-center text-orange-600">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                        <h3 class="text-xl font-bold text-slate-800 mb-3">Fase 2: Oportunidade e Interceção de BK</h3>
+                        <p class="text-slate-700 mb-3">A Oportunidade é iniciada em memória e disparada. Porém, um plugin "espião" interceta a gravação.</p>
+                        <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 mb-4 text-sm font-mono text-slate-700">
+                            Plugin: <strong>GerarBKdeInscricao</strong> (Pipeline Pre-Operation no evento Create)
+                        </div>
+                        <div class="bg-red-50 border border-red-200 text-red-800 p-4 rounded-lg flex gap-3 text-sm mb-3">
+                            <i class="fa-solid fa-bolt mt-0.5"></i>
+                            <div>
+                                <strong>Regra Oculta 2 (A Fórmula):</strong> O BK antigo é descartado. O sistema gera um NOVO BK seguindo a fórmula:<br>
+                                <code class="bg-white px-1 py-0.5 rounded text-red-700 mt-2 inline-block border border-red-100">CPF_{numero}_OFFER_{bk_oferta}_TIMESTAMP_{unix}</code>
+                            </div>
+                        </div>
+                        <div class="bg-orange-50 border border-orange-200 text-orange-800 p-4 rounded-lg flex gap-3 text-sm">
+                            <i class="fa-solid fa-filter mt-0.5"></i>
+                            <div><strong>Regra Oculta 3 (Exceção ATHENAS):</strong> Se a origem for "ATHENAS", o sistema substitui obrigatoriamente todas as barras <code>/</code> por underlines <code>_</code>.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fase 4 -->
+                <div class="relative pl-8 md:pl-12">
+                    <div class="absolute -left-[20px] top-0 w-10 h-10 rounded-full bg-purple-100 border-4 border-white shadow-sm flex items-center justify-center text-purple-600">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                        <h3 class="text-xl font-bold text-slate-800 mb-3">Fase 3: Produto Académico (Oferta)</h3>
+                        <p class="text-slate-700 mb-3">O fluxo principal retoma o controlo para associar o curso escolhido.</p>
+                        <ul class="list-disc pl-5 space-y-2 text-slate-600 mb-4">
+                            <li>O serviço <code>CriarAtualizarProdOptService</code> entra em ação.</li>
+                            <li>Realiza-se uma consulta profunda (+40 colunas) ao Lead original.</li>
+                            <li>Grava-se um novo registo em <code>opportunityproduct</code> contendo: Curso, Preço, Modalidade, Turno e Local de Prova.</li>
+                        </ul>
+                        <div class="bg-blue-50 border border-blue-200 text-blue-800 p-4 rounded-lg flex gap-3 text-sm">
+                            <i class="fa-solid fa-shield-halved mt-0.5"></i>
+                            <div><strong>Regra Oculta 4 (Trava de Depth):</strong> O plugin nativo <code>CriarProdutosOportunidade</code> é ignorado neste fluxo devido à trava de segurança <code>if (Context.Depth > 1) return;</code> para evitar loops.</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Fase 5 -->
+                <div class="relative pl-8 md:pl-12">
+                    <div class="absolute -left-[20px] top-0 w-10 h-10 rounded-full bg-emerald-100 border-4 border-white shadow-sm flex items-center justify-center text-emerald-600">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                        <h3 class="text-xl font-bold text-slate-800 mb-3">Fase 4: Encerramento</h3>
+                        <p class="text-slate-700 mb-2">O Lead original recebe as suas últimas atualizações:</p>
+                        <ul class="list-disc pl-5 space-y-1 text-slate-600">
+                            <li><code>statecode</code> recebe <strong>0</strong>.</li>
+                            <li><code>statuscode</code> recebe <strong>865090000</strong> (Convertido).</li>
+                            <li><code>parentcontactid</code> é preenchido com o Contato definitivo.</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ABA 3: SIMULADOR DE BK -->
+        <section id="tab-simulador" class="tab-content space-y-6">
+            <div class="bg-white p-6 md:p-8 rounded-xl border border-slate-200 shadow-sm">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-3">
+                        <i class="fa-solid fa-terminal text-blue-600"></i> Simulador de Business Key (C#)
+                    </h2>
+                    <p class="text-slate-600 mt-2">
+                        Teste os inputs abaixo para ver como o algoritmo transforma os dados antes de gravar a Oportunidade.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Inputs -->
+                    <div class="space-y-4 bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <h3 class="font-semibold text-slate-700 border-b border-slate-200 pb-2 mb-4">Dados do Lead (Entrada)</h3>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">CPF (ksa_cpf)</label>
+                            <input type="text" id="sim-cpf" value="123.456.789-00" class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">BK da Oferta (ksa_business_key_oferta)</label>
+                            <input type="text" id="sim-oferta" value="OFT-2024/EAD/ADM" class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Origem (ksa_origem)</label>
+                            <input type="text" id="sim-origem" value="ATHENAS" class="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none transition-all uppercase">
+                            <p class="text-xs text-slate-500 mt-1">Experimente mudar de "ATHENAS" para "ORGANICO".</p>
+                        </div>
+
+                        <button onclick="executarSimulacao()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-md transition-all active:scale-[0.98] mt-4 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i> Simular Gravação
+                        </button>
+                    </div>
+
+                    <!-- Output (Console) -->
+                    <div class="bg-slate-900 rounded-xl p-6 shadow-inner flex flex-col text-slate-300 font-mono text-sm h-full min-h-[350px]">
+                        <h3 class="font-semibold text-slate-100 border-b border-slate-700 pb-2 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-database"></i> Console Output
+                        </h3>
+                        
+                        <div id="sim-logs" class="flex-1 space-y-2 mb-6 overflow-y-auto">
+                            <div class="text-slate-500 italic">Aguardando execução... Clique em Simular.</div>
+                        </div>
+                        
+                        <div class="mt-auto hidden" id="sim-result-box">
+                            <div class="text-xs text-slate-500 mb-1 uppercase tracking-wider">String Final Gravada na Base de Dados:</div>
+                            <div id="sim-final" class="bg-black text-green-400 p-3 rounded border border-slate-700 break-all text-base shadow-sm"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 4: DICIONÁRIO DE DADOS -->
+        <section id="tab-dicionario" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">Dicionário de Mapeamento (De / Para)</h2>
+                <p class="text-slate-600 mt-1">Mapeamento exato de quais colunas do <code>lead</code> são copiadas ou transformadas durante a conversão sistémica.</p>
+            </div>
+
+            <!-- Tabela 1: Contato -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-5 border-b border-slate-200 bg-slate-50">
+                    <h3 class="text-lg font-bold text-slate-800">1. Lead ➔ Contact (Candidato)</h3>
+                    <p class="text-sm text-slate-600">Regras C# aplicadas pela classe ConstruirContato().</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead class="bg-white border-b border-slate-200">
+                            <tr><th class="p-4 font-semibold text-slate-700">Origem (Lead)</th><th class="p-4 font-semibold text-slate-700">Destino (Contact)</th><th class="p-4 font-semibold text-slate-700">Regras Técnicas</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-600">
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">firstname / lastname</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">firstname / lastname</code></td><td class="p-4">Cópia direta</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ksa_cpf</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">kcs_cpf</code></td><td class="p-4">Repassa CPF completo</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ksa_rg</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">mshied_nationalidentifier</code></td><td class="p-4">Cópia direta</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">(Lógica C#)</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">kcs_tipo_documento</code></td><td class="p-4">Recebe OptionSet <strong>1</strong> se RG preenchido</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ksa_data_nascimento</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">birthdate</code></td><td class="p-4">Cast para DateTime</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">(Fixo C#)</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">mshied_contacttype</code></td><td class="p-4">Sempre preenchido com <strong>8</strong></td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ksa_deficiencia</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">kcs_deficiencia_...</code></td><td class="p-4">OptionSetValueCollection repassada</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tabela 2: Oportunidade -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mt-6">
+                <div class="p-5 border-b border-slate-200 bg-slate-50">
+                    <h3 class="text-lg font-bold text-slate-800">2. Lead ➔ Opportunity (Oportunidade)</h3>
+                    <p class="text-sm text-slate-600">Esqueleto e campos base instanciados durante o processo e atualizados pelo Pipeline.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead class="bg-white border-b border-slate-200">
+                            <tr><th class="p-4 font-semibold text-slate-700">Origem (Lead)</th><th class="p-4 font-semibold text-slate-700">Destino (Opportunity)</th><th class="p-4 font-semibold text-slate-700">Regras Técnicas / Observações</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-600">
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">Lead.Id</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">originatingleadid</code></td><td class="p-4">EntityReference (Vínculo da origem)</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">Contato.Id</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">customerid</code></td><td class="p-4">ID do Contact resolvido na fase 1</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">firstname + " " + lastname</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">name</code></td><td class="p-4">Concatenação (Ex: "João Silva")</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ownerid</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ownerid</code></td><td class="p-4">Atribuído ao InitiatingUserId (Quem disparou a ação)</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ksa_origem</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ksa_origem</code></td><td class="p-4">Texto puro copiado</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ksa_integra_inscricao_hub</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ksa_integra_inscricao_hub</code></td><td class="p-4">Cópia do valor booleano (Integração)</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ksa_cpf</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ksa_cpf</code></td><td class="p-4">Injetado e limpo pelo plugin "espião"</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">(Regra do Plugin GerarBK)</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ksa_businesskey_inscricao</code></td><td class="p-4">Gerado dinamicamente (Ver aba do Simulador)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tabela 3: Produto -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mt-6">
+                <div class="p-5 border-b border-slate-200 bg-slate-50">
+                    <h3 class="text-lg font-bold text-slate-800">3. Lead ➔ Opportunity Product (Oferta)</h3>
+                    <p class="text-sm text-slate-600">Mapeado através da consulta profunda da classe BuscarClientePotencialData.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead class="bg-white border-b border-slate-200">
+                            <tr><th class="p-4 font-semibold text-slate-700">Origem (Lead)</th><th class="p-4 font-semibold text-slate-700">Destino (Produto)</th><th class="p-4 font-semibold text-slate-700">Observações</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-600">
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ksa_id_curso</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">IdCurso</code></td><td class="p-4">Identificador base</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ksa_curso_oferta</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">CursoSelecionado</code></td><td class="p-4">Oferta específica (SKU/Código)</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ksa_modalidade_oferta</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ModalidadeSeleciona</code></td><td class="p-4">Presencial, EAD, etc.</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ksa_preco_matricula</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">PrecoMatricula</code></td><td class="p-4">Valor inicial</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ksa_preco_para</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">ValorMensalidade</code></td><td class="p-4"><span class="text-red-600 font-medium">Atenção:</span> O preço "De" é descartado na memória.</td></tr>
+                            <tr class="hover:bg-slate-50"><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">(Hardcoded C#)</code></td><td class="p-4"><code class="text-blue-700 bg-blue-50 px-1 rounded">Quantidade</code></td><td class="p-4">Gravado sempre com <strong>1</strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-8 text-center text-slate-500 text-sm">
+        <p>Documentação Spike JICA-10090 • Construída com base em Engenharia Reversa (C# / Dynamics CRM).</p>
+    </footer>
+
+    <!-- Lógica de JavaScript (Vanilla) -->
+    <script>
+        // Função para alternar entre Abas (Tabs)
+        function openTab(tabId, btnElement) {
+            // Esconde todas as abas
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            // Mostra a aba selecionada
+            document.getElementById(tabId).classList.add('active');
+
+            // Atualiza os estilos dos botões
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-blue-600', 'text-blue-700', 'bg-blue-50/50');
+                btn.classList.add('border-transparent', 'text-slate-500');
+            });
+            
+            // Destaca o botão clicado
+            btnElement.classList.add('border-blue-600', 'text-blue-700', 'bg-blue-50/50');
+            btnElement.classList.remove('border-transparent', 'text-slate-500');
+        }
+
+        // Função do Simulador de BK
+        function executarSimulacao() {
+            const cpfInput = document.getElementById('sim-cpf').value;
+            const ofertaInput = document.getElementById('sim-oferta').value;
+            const origemInput = document.getElementById('sim-origem').value;
+            
+            const logsContainer = document.getElementById('sim-logs');
+            const resultBox = document.getElementById('sim-result-box');
+            const finalString = document.getElementById('sim-final');
+            
+            logsContainer.innerHTML = '';
+            resultBox.classList.remove('hidden');
+
+            const addLog = (text, type = 'normal') => {
+                const div = document.createElement('div');
+                div.className = 'log-enter pb-1 ';
+                if (type === 'warning') div.className += 'text-yellow-400';
+                else if (type === 'success') div.className += 'text-green-400';
+                else div.className += 'text-slate-400';
+                div.innerText = `> ${text}`;
+                logsContainer.appendChild(div);
+            };
+
+            // Passo 1
+            addLog("Lendo CPF original: " + cpfInput);
+            const cleanCPF = cpfInput.replace(/\D/g, '');
+            addLog("CPF limpo (HelperService.SomenteNumeros): " + cleanCPF);
+
+            // Passo 2
+            const unixTime = Math.floor(Date.now() / 1000);
+            addLog("Gerando Unix Timestamp (UTC): " + unixTime);
+
+            // Passo 3
+            let bkGerada = `CPF_${cleanCPF}_OFFER_${ofertaInput}_TIMESTAMP_${unixTime}`;
+            addLog("Montagem bruta concluída.");
+
+            // Passo 4
+            addLog(`Verificando Origem: '${origemInput}'`);
+            if (origemInput.trim().toUpperCase() === 'ATHENAS') {
+                addLog("⚠️ Origem ATHENAS detetada! Aplicando Replace('/', '_').", 'warning');
+                bkGerada = bkGerada.replace(/\//g, '_');
+            } else {
+                addLog("Origem normal. Sem transformação de caracteres especiais.");
+            }
+
+            addLog("✅ Processamento no pipeline concluído.", 'success');
+            
+            // Atualiza Visor Final
+            finalString.innerText = bkGerada;
+        }
+
+        // Função para fazer o download do Fluxograma em PNG
+        function downloadPNG() {
+            const svgElement = document.querySelector('.mermaid svg');
+            if (!svgElement) {
+                alert("O diagrama ainda está a carregar.");
+                return;
+            }
+
+            const width = svgElement.viewBox.baseVal.width || svgElement.getBoundingClientRect().width;
+            const height = svgElement.viewBox.baseVal.height || svgElement.getBoundingClientRect().height;
+            
+            svgElement.setAttribute('width', width);
+            svgElement.setAttribute('height', height);
+
+            const svgData = new XMLSerializer().serializeToString(svgElement);
+            const canvas = document.createElement("canvas");
+            const ctx = canvas.getContext("2d");
+            const img = new Image();
+
+            img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgData)));
+            
+            img.onload = function() {
+                const scale = 3; // Alta Resolução
+                const padding = 40;
+                
+                canvas.width = (width + padding * 2) * scale;
+                canvas.height = (height + padding * 2) * scale;
+                
+                ctx.scale(scale, scale);
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, width + padding * 2, height + padding * 2);
+                ctx.drawImage(img, padding, padding, width, height);
+                
+                const a = document.createElement("a");
+                a.download = "Fluxograma_JICA-10090.png";
+                a.href = canvas.toDataURL("image/png");
+                a.click();
+            };
+        }
+    </script>
+</body>
+</html>
